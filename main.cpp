@@ -45,8 +45,7 @@ public:
                         loopStart->loopEnd = t;
             } else {
                 std::cerr << "Error: Unmatched ']' encountered." << std::endl;
-                delete t;
-                exit(-1);
+                t->type = HALT;
             }
         };
         operations[2] = [&](Token*& t) { delete t; }; // Skip invalid characters
@@ -71,11 +70,11 @@ public:
         }
         if (!loopStack.empty()) {
             std::cerr << "Error: Unmatched '[' encountered." << std::endl;
-            exit(-1);
+            head->type = HALT;
         }
-
         Token* haltToken = new Token{tail, HALT, nullptr, nullptr, nullptr};
         tail->next = haltToken;
+        if(head == tail) head = tail = haltToken;
 
         return head;
     }
@@ -89,6 +88,10 @@ private:
     std::array<std::function<void(Token*&)>, 8> operations;
 public:
     Interpreter(Token* tokenList) : tokens(tokenList), position(0), tape{} {
+        if(tokens == nullptr) {
+            std::cout << "Fuck you! idiot!\n";
+        }
+
         operations[0] = [&](Token*& t) { tape[position]++; };
         operations[1] = [&](Token*& t) { tape[position]--; };
         operations[2] = [&](Token*& t) { position--; };
