@@ -16,7 +16,6 @@
 #define HALT 8
 
 struct Token {
-    Token* prev;
     int type;
     Token* loopStart;
     Token* loopEnd;
@@ -55,7 +54,7 @@ public:
         Token* tail = nullptr;
         
         for(char c; input.get(c);) {
-            Token* newToken = new Token{nullptr,
+            Token* newToken = new Token{
                 getIndex(c, validChars),
                 nullptr, nullptr, nullptr
             };
@@ -64,7 +63,6 @@ public:
                 head = tail = newToken;
             } else {
                 tail->next = newToken;
-                newToken->prev = tail;
                 tail = newToken;
             }
         }
@@ -72,7 +70,7 @@ public:
             std::cerr << "Error: Unmatched '[' encountered." << std::endl;
             head->type = HALT;
         }
-        Token* haltToken = new Token{tail, HALT, nullptr, nullptr, nullptr};
+        Token* haltToken = new Token{HALT, nullptr, nullptr, nullptr};
         tail->next = haltToken;
         if(head == tail) head = tail = haltToken;
 
