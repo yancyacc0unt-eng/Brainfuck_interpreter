@@ -22,7 +22,7 @@ struct Token {
     Token* next;
 };
 
-int getIndex(char c, const std::string& str) {
+int get_index(char c, const std::string& str) {
     std::string::size_type index = str.find(c);
     return index == std::string::npos ? HALT : static_cast<int>(index);
 }
@@ -49,13 +49,14 @@ public:
         };
         operations[2] = [&](Token*& t) { delete t; }; // Skip invalid characters
     }
+
     Token* tokenize() {
         Token* head = nullptr;
         Token* tail = nullptr;
         
         for(char c; input.get(c);) {
             Token* newToken = new Token{
-                getIndex(c, validChars),
+                get_index(c, validChars),
                 nullptr, nullptr, nullptr
             };
             if (newToken->type >= 6) operations[newToken->type - 6](newToken);
@@ -66,10 +67,12 @@ public:
                 tail = newToken;
             }
         }
+
         if (!loopStack.empty()) {
             std::cerr << "Error: Unmatched '[' encountered." << std::endl;
             head->type = HALT;
         }
+
         Token* haltToken = new Token{HALT, nullptr, nullptr, nullptr};
         tail->next = haltToken;
         if(head == tail) head = tail = haltToken;
@@ -105,6 +108,7 @@ public:
                 t = t->loopStart;
             }}; // Jump back to the matching loop start
     }
+
     void run() {
         Token* current = tokens;
         while (current->type < HALT) {
@@ -112,6 +116,7 @@ public:
             current = current->next;
         }
     }
+
     ~Interpreter() {
         Token* current = tokens;
         while (current != nullptr) {
@@ -127,7 +132,6 @@ int main(int argc, char* argv[]) {
         std::cout << "Usage: " << argv[0] << " <input_file>" << std::endl;
         return -1;
     }
-
     std::ifstream input(argv[1]);
     if (!input.is_open()) {
         std::cerr << "Error: Could not open file " << argv[1] << std::endl;
